@@ -1,21 +1,43 @@
-# G-mètre
+# Gigote
 
 G-mètre de voiture pour Waveshare ESP32-S3-Matrix. Le point part du côté où on se sent poussé (vers le haut au freinage, vers la droite dans un virage à gauche) et passe du vert au rouge. Le bord de la matrice correspond à 0,7 g.
 
 ## Montage
 
-1. Fixer la carte solidement, à plat ou debout avec les LED vers l'arrière de la voiture, hors du champ de vision et de la zone des airbags. Dans les deux cas, la garder dans l'axe de la voiture, **sans la tourner vers le conducteur** : avec 25° d'angle, un freinage de 0,5 g affiche aussi 0,2 g sur le côté.
+1. Fixer la carte solidement, à plat ou debout avec les LED vers l'arrière de la voiture, hors du champ de vision et de la zone des airbags. Dans les deux cas, la garder dans l'axe de la voiture, **sans la tourner vers le conducteur** : avec 25° d'angle, un freinage de 0,5 g affiche aussi 0,2 g sur le côté, soit 30 % de l'échelle.
 2. La brancher en USB-C, voiture à l'arrêt. Une barre bleue se remplit sur le **bord haut** de l'image : ce bord doit être en haut (carte debout) ou vers l'avant de la voiture (carte à plat). Sinon, tourner la carte et appuyer sur RESET.
 3. Après 2 s sans bouger, le point apparaît au centre.
 
-La calibration se refait à chaque démarrage, de préférence sur sol plat : une pente de 10 % décale ensuite le point d'environ 0,1 g. Pour la refaire, appuyer sur RESET à l'arrêt.
+La calibration se refait à chaque démarrage, même en pente. Ensuite, chaque arrêt de 2 s remet le point au centre. Pour tout refaire, appuyer sur RESET à l'arrêt.
 
 Si la carte redémarre en roulant (prise coupée par le Stop & Start, par exemple), appuyer sur RESET une fois arrêté : une calibration faite dans une courbe régulière est acceptée et décale le point.
 
-En roulant, une pente se voit aussi : une montée de 10 % à vitesse constante affiche 0,1 g vers l'arrière. C'est normal, le capteur ne distingue pas une pente d'une accélération.
+En roulant, le gyroscope suit l'inclinaison de la voiture : une montée ou le roulis ne déplacent presque plus le point. Limite : une accélération ou une courbe qui dure est prise peu à peu pour une pente (environ 0,05 g d'erreur après 10 s), puis le point revient peu à peu au centre.
 
 - La barre bleue repart sans cesse : la carte bouge, ou elle est montée sur le côté. Si c'est le moteur qui vibre, augmenter `STILL_G`.
 - Croix violette : le capteur ne répond pas.
+
+## Support à imprimer
+
+Dans `support/`, en 3MF et en STL, pour un tableau de bord incliné d'environ 10° vers l'avant de la voiture, à fixer au double face :
+
+- `support-gmetre` : le boîtier, face avant contre le plateau, sans supports, en ASA (PETG à défaut, pas de PLA : il fait chaud derrière un pare-brise).
+- `plaque-blanche` : le diffuseur, en blanc, 100 % de remplissage. Il se glisse par l'arrière avant la carte, face lisse vers l'avant.
+
+Ces pièces n'ont pas encore été imprimées ni essayées. Vérifier la tenue avant de rouler.
+
+## Enregistrer un trajet
+
+1. À l'arrêt, une fois le point au centre, appuyer brièvement sur **BOOT** : une LED bleue s'allume dans le coin en haut à gauche. Rester arrêté encore 5 s, puis rouler.
+2. À l'arrêt, rappuyer sur BOOT pour terminer. Couper le contact ne perd rien, mais il faut rappuyer sur BOOT après le redémarrage pour continuer.
+3. Brancher la carte au PC et lancer :
+
+```bash
+~/.platformio/penv/Scripts/python.exe releve.py            # écrit releves/<date>.csv
+~/.platformio/penv/Scripts/python.exe releve.py --effacer  # idem, puis vide la mémoire
+```
+
+La mémoire contient environ 1 h, tous trajets confondus. Quand elle est pleine, la LED bleue s'éteint. Vider la mémoire une première fois avant de s'en servir. Ne pas appuyer sur BOOT et RESET ensemble : la carte attend alors un flash, il suffit de refaire RESET.
 
 ## Compiler
 
@@ -23,6 +45,8 @@ En roulant, une pente se voit aussi : une montée de 10 % à vitesse constante a
 ~/.platformio/penv/Scripts/pio.exe run -t upload
 ~/.platformio/penv/Scripts/pio.exe test -e native   # tests du calcul, sur PC (demande gcc)
 ```
+
+La correction des pentes au gyroscope et l'enregistrement passent les tests sur PC, mais n'ont pas encore été essayés sur la carte.
 
 Le chemin complet est voulu : sous Windows, `pio` seul peut lancer un autre paquet Python du même nom.
 

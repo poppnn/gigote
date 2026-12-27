@@ -1,5 +1,7 @@
+#include <initializer_list>
 #include <unity.h>
 #include "../../src/gmath.h"
+#include "../../src/releve.h"
 
 void setUp() {}
 void tearDown() {}
@@ -72,6 +74,80 @@ void test_dot() {
   }
 }
 
+// Conduite simulée, carte à plat : X avant, Y droite, Z bas. pitch > 0 = nez levé ; acc = accélération vers l'avant
+// et vers la droite, en g ; zero = défaut du gyroscope, en °/s.
+constexpr float DT = 0.02f, DEG = M_PI / 180;
+struct Car {
+  GMeter m;
+  float pitch = 0;
+  V3 a{}, zero{};
+  void drive(float s, float pitchRate, float accF, float accR, float yawRate) {
+    for (int i = 0; i < s / DT; i++) {
+      pitch += pitchRate * DEG * DT;
+      const float c = std::cos(pitch), k = std::sin(pitch), bump = i % 2 ? 0.02f : -0.02f;  // route : jamais « à l'arrêt »
+      a = {k + accF, accR, -c + bump};
+      const V3 w = {-yawRate * k, pitchRate, yawRate * c};
+      m.update(a, mul(add(w, zero), DEG), DT);
+    }
+  }
+  void stop(float s) {
+    for (int i = 0; i < s / DT; i++) {
+      a = {std::sin(pitch), 0, -std::cos(pitch)};
+      m.update(a, mul(zero, DEG), DT);
+    }
+  }
+  void shows(float right, float front, float tol) {
+    TEST_ASSERT_FLOAT_WITHIN(tol, right, m.feltRight(a));
+    TEST_ASSERT_FLOAT_WITHIN(tol, front, m.feltFront(a));
+  }
+};
+void test_slope_is_ignored() {
+  Car c;
+  c.zero = {1, -2, 1};
+  c.stop(3);
+  TEST_ASSERT_TRUE(c.m.ready);
+  c.drive(3, 2, 0, 0, 0);          // la route monte jusqu'à 10 %
+  c.shows(0, 0, 0.01f);
+  c.drive(60, 0, 0, 0, 0);
+  c.shows(0, 0, 0.01f);
+  c.drive(3, 0, -0.4f, 0, 0);      // freinage dans la montée
+  c.shows(0, 0.4f, 0.02f);
+}
+void test_long_turn_stays_visible() {
+  Car c;
+  c.stop(3);
+  c.drive(10, 0, 0, -0.3f, -20);   // 10 s de rond-point à gauche : poussé à droite
+  c.shows(0.3f, 0, 0.04f);
+  c.drive(1, 0, 0, 0, 0);
+  c.shows(0, 0, 0.04f);
+}
+// La carte chauffe : le zéro du gyroscope glisse de 1,5 °/s en 5 min, 10 min d'autoroute sans un arrêt.
+void test_warm_up_drift() {
+  Car c;
+  c.stop(3);
+  for (int i = 0; i < 600; i++) {
+    const float z = std::fmin(1.5f, 0.005f * i);
+    c.zero = {z, z, 0};
+    c.drive(1, 0, 0, 0, 0);
+    c.shows(0, 0, 0.03f);
+  }
+  c.stop(10);
+  c.shows(0, 0, 0.002f);
+}
+// Accélération parfaitement régulière sur route lisse : ce n'est pas un arrêt.
+void test_steady_acceleration_is_not_a_stop() {
+  Car c;
+  c.stop(3);
+  for (int i = 0; i < 5 / DT; i++) c.m.update(c.a = {0.15f, 0, -1}, {}, DT);
+  c.shows(0, -0.15f, 0.03f);
+}
+// Un enregistrement reprend après le précédent, sans l'écraser.
+void test_first_free() {
+  for (uint32_t n : {0u, 1u, 2u, 7u, 72089u})
+    for (uint32_t used : {0u, 1u, n / 2, n})
+      if (used <= n) TEST_ASSERT_EQUAL_UINT32(used, firstFree(n, [&](uint32_t i) { return i < used; }));
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_flat);
@@ -81,5 +157,10 @@ int main() {
   RUN_TEST(test_motion_restarts);
   RUN_TEST(test_bad_mounting);
   RUN_TEST(test_dot);
+  RUN_TEST(test_first_free);
+  RUN_TEST(test_slope_is_ignored);
+  RUN_TEST(test_long_turn_stays_visible);
+  RUN_TEST(test_warm_up_drift);
+  RUN_TEST(test_steady_acceleration_is_not_a_stop);
   return UNITY_END();
 }
