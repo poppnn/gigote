@@ -2,6 +2,10 @@
 
 G-mètre de voiture pour Waveshare ESP32-S3-Matrix. Le point part du côté où on se sent poussé (vers le haut au freinage, vers la droite dans un virage à gauche) et passe du vert au rouge. Le bord de la matrice correspond à 0,7 g.
 
+**[Installer depuis le navigateur](https://poppnn.github.io/gigote/)** (Chrome ou Edge, sur ordinateur)
+
+La carte : [Waveshare ESP32-S3-Matrix sur AliExpress](https://s.click.aliexpress.com/e/_bMhPKMT6) (lien affilié).
+
 ## Montage
 
 1. Fixer la carte solidement, à plat ou debout avec les LED vers l'arrière de la voiture, hors du champ de vision et de la zone des airbags. Dans les deux cas, la garder dans l'axe de la voiture, **sans la tourner vers le conducteur** : avec 25° d'angle, un freinage de 0,5 g affiche aussi 0,2 g sur le côté, soit 30 % de l'échelle.
@@ -40,6 +44,8 @@ Ces pièces n'ont pas encore été imprimées ni essayées. Vérifier la tenue a
 La mémoire contient environ 1 h, tous trajets confondus. Quand elle est pleine, la LED bleue s'éteint. Vider la mémoire une première fois avant de s'en servir. Ne pas appuyer sur BOOT et RESET ensemble : la carte attend alors un flash, il suffit de refaire RESET.
 
 ## Compiler
+
+Chaque envoi sur `main` teste, compile et met à jour la page d'installation (`web/`).
 
 ```bash
 ~/.platformio/penv/Scripts/pio.exe run -t upload
