@@ -4,6 +4,8 @@ G-mètre de voiture pour Waveshare ESP32-S3-Matrix. Le point part du côté où 
 
 **[Installer depuis le navigateur](https://poppnn.github.io/gigote/)** (Chrome ou Edge, sur ordinateur)
 
+[![Voir la vidéo : impression, flash, montage et fonctionnement (1 min 28)](web/video.jpg)](https://poppnn.github.io/gigote/gigote.mp4)
+
 La carte : [Waveshare ESP32-S3-Matrix sur AliExpress](https://s.click.aliexpress.com/e/_bMhPKMT6) (lien affilié).
 
 ## Montage
@@ -29,6 +31,8 @@ Dans `support/`, en 3MF et en STL, pour un tableau de bord incliné d'environ 10
 - `plaque-blanche` : le diffuseur, en blanc, 100 % de remplissage, couches de 0,2 mm : la face fait 0,6 mm, soit 3 couches. Une plaque de 1,2 mm retenait trop de lumière. Il se glisse par l'arrière avant la carte, face lisse vers l'avant.
 
 Le boîtier a été imprimé et la carte s'y monte bien ; la plaque de 0,6 mm n'a pas encore été essayée. Vérifier la tenue avant de rouler.
+
+Pour coller le socle : dégraisser les deux surfaces, mettre du scotch double face sous tout le socle, poser le boîtier bien droit et appuyer 30 secondes.
 
 ## Enregistrer un trajet
 

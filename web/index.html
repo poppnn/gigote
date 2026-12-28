@@ -28,6 +28,7 @@
     background: var(--vert); color: #07210e; cursor: pointer; }
   button:hover { background: #6bea8c; }
   :focus-visible { outline: 3px solid var(--texte); outline-offset: 3px; }
+  video { display: block; width: 100%; height: auto; border-radius: .6rem; }
   .note { border: 1px solid var(--trait); border-radius: .6rem; padding: .9rem 1.1rem; }
   footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--trait); color: var(--doux); }
 </style>
@@ -54,6 +55,9 @@
     <p slot="unsupported" class="note">Ce navigateur ne peut pas parler à la carte. Ouvre cette page dans Chrome ou Edge, sur un ordinateur.</p>
     <p slot="not-allowed" class="note">L'installation demande une page sécurisée (https).</p>
   </esp-web-install-button>
+
+  <h2>Le montage en vidéo</h2>
+  <video controls preload="none" poster="video-page.jpg" width="1920" height="1080" aria-label="Impression 3D, flash, montage, collage et fonctionnement en voiture, avec les explications écrites à l'image"><source src="gigote.mp4" type="video/mp4"></video>
 
   <h2>La carte n'apparaît pas ?</h2>
   <p>Maintiens BOOT, appuie sur RESET, puis relâche BOOT. Clique de nouveau sur le bouton. Si elle reste absente, essaie un autre câble.</p>
