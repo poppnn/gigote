@@ -22,6 +22,7 @@ jobs:
           python-version: "3.13"
       - run: pip install platformio==6.1.19
       - run: pio test -e native
+      - run: python test_releve.py
       - run: pio run -e matrix
       - run: |
           cp .pio/build/matrix/{bootloader,partitions,firmware}.bin web/

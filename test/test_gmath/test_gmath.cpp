@@ -79,12 +79,12 @@ void test_dot() {
 constexpr float DT = 0.02f, DEG = M_PI / 180;
 struct Car {
   GMeter m;
-  float pitch = 0;
+  float pitch = 0, rough = 0.02f;
   V3 a{}, zero{};
   void drive(float s, float pitchRate, float accF, float accR, float yawRate) {
     for (int i = 0; i < s / DT; i++) {
       pitch += pitchRate * DEG * DT;
-      const float c = std::cos(pitch), k = std::sin(pitch), bump = i % 2 ? 0.02f : -0.02f;  // route : jamais « à l'arrêt »
+      const float c = std::cos(pitch), k = std::sin(pitch), bump = i % 2 ? rough : -rough;  // route : jamais « à l'arrêt »
       a = {k + accF, accR, -c + bump};
       const V3 w = {-yawRate * k, pitchRate, yawRate * c};
       m.update(a, mul(add(w, zero), DEG), DT);
@@ -121,19 +121,43 @@ void test_long_turn_stays_visible() {
   c.drive(1, 0, 0, 0, 0);
   c.shows(0, 0, 0.04f);
 }
-// La carte chauffe : le zéro du gyroscope glisse de 1,5 °/s en 5 min, 10 min d'autoroute sans un arrêt.
-void test_warm_up_drift() {
+// Bretelle d'autoroute : 0,2 g pendant 20 s à 110 km/h.
+void test_long_curve_is_not_a_slope() {
   Car c;
   c.stop(3);
+  c.drive(20, 0, 0, -0.2f, -3.7f);
+  c.shows(0.2f, 0, 0.01f);
+  c.drive(1, 0, 0, 0, 0);
+  c.shows(0, 0, 0.01f);
+}
+// La carte tourne à 1 °/s pendant la calibration, puis s'arrête : le point revient au centre en moins de 10 s.
+void test_moving_calibration_recovers() {
+  Car c;
+  c.rough = 0;
+  c.drive(CAL_SAMPLES * DT, 1, 0, 0, 0);
+  TEST_ASSERT_TRUE(c.m.ready);
+  c.stop(10);
+  c.shows(0, 0, 0.002f);
+  c.stop(60);
+  c.shows(0, 0, 0.002f);
+}
+// La carte chauffe : le zéro du gyroscope glisse de 1,5 °/s en 5 min, 10 min d'autoroute sans un arrêt.
+void warm_up(float vertical, float rough, float tol) {
+  Car c;
+  c.stop(3);
+  c.rough = rough;
   for (int i = 0; i < 600; i++) {
     const float z = std::fmin(1.5f, 0.005f * i);
-    c.zero = {z, z, 0};
+    c.zero = {z, z, z * vertical};
     c.drive(1, 0, 0, 0, 0);
-    c.shows(0, 0, 0.03f);
+    c.shows(0, 0, tol);
   }
   c.stop(10);
   c.shows(0, 0, 0.002f);
 }
+void test_warm_up_drift() { warm_up(0, 0.02f, 0.03f); }
+void test_warm_up_on_rough_road() { warm_up(0, 0.15f, 0.035f); }
+void test_warm_up_looks_like_a_turn() { warm_up(2, 0.02f, 0.12f); }  // axe vertical à 3 °/s : pointe de 0,1 g, puis retour
 // Accélération parfaitement régulière sur route lisse : ce n'est pas un arrêt.
 void test_steady_acceleration_is_not_a_stop() {
   Car c;
@@ -160,7 +184,11 @@ int main() {
   RUN_TEST(test_first_free);
   RUN_TEST(test_slope_is_ignored);
   RUN_TEST(test_long_turn_stays_visible);
+  RUN_TEST(test_long_curve_is_not_a_slope);
+  RUN_TEST(test_moving_calibration_recovers);
   RUN_TEST(test_warm_up_drift);
+  RUN_TEST(test_warm_up_on_rough_road);
+  RUN_TEST(test_warm_up_looks_like_a_turn);
   RUN_TEST(test_steady_acceleration_is_not_a_stop);
   return UNITY_END();
 }

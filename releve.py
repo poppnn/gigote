@@ -24,14 +24,24 @@ def decode(data):
     return rows
 
 
-def esptool(*args):
-    subprocess.run([sys.executable, ESPTOOL, "--chip", "esp32s3", *args], check=True)
+def find_port(ports):
+    found = [p.device for p in ports if p.vid == 0x303A]  # USB intégré des puces Espressif
+    if len(found) != 1:  # jamais au hasard : --effacer viderait une autre carte
+        sys.exit(f"Il faut une seule carte ESP32 branchée, trouvé : {', '.join(found) or 'aucune'}.")
+    return found[0]
+
+
+def esptool(port, *args):
+    subprocess.run([sys.executable, ESPTOOL, "--chip", "esp32s3", "--port", port, *args], check=True)
 
 
 def main():
+    from serial.tools.list_ports import comports  # fourni avec PlatformIO
+
+    port = find_port(comports())
     with tempfile.TemporaryDirectory() as d:
         dump = Path(d) / "releve.bin"
-        esptool("read_flash", *ZONE, str(dump))
+        esptool(port, "read_flash", *ZONE, str(dump))
         rows = decode(dump.read_bytes())
     if rows:
         out = Path(__file__).parent / "releves" / f"{datetime.now():%Y-%m-%d_%Hh%M%S}.csv"
@@ -44,7 +54,7 @@ def main():
     else:
         print("Aucune mesure enregistrée.")
     if "--effacer" in sys.argv:
-        esptool("erase_region", *ZONE)
+        esptool(port, "erase_region", *ZONE)
 
 
 if __name__ == "__main__":

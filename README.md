@@ -14,9 +14,9 @@ La carte : [Waveshare ESP32-S3-Matrix sur AliExpress](https://s.click.aliexpress
 
 La calibration se refait à chaque démarrage, même en pente. Ensuite, chaque arrêt de 2 s remet le point au centre. Pour tout refaire, appuyer sur RESET à l'arrêt.
 
-Si la carte redémarre en roulant (prise coupée par le Stop & Start, par exemple), appuyer sur RESET une fois arrêté : une calibration faite dans une courbe régulière est acceptée et décale le point.
+Si la carte redémarre en roulant (prise coupée par le Stop & Start, par exemple), une calibration faite dans une courbe régulière est acceptée et décale le point. Il se recentre après environ 7 s d'arrêt complet, ou tout de suite avec RESET.
 
-En roulant, le gyroscope suit l'inclinaison de la voiture : une montée ou le roulis ne déplacent presque plus le point. Limite : une accélération ou une courbe qui dure est prise peu à peu pour une pente (environ 0,05 g d'erreur après 10 s), puis le point revient peu à peu au centre.
+En roulant, le gyroscope suit l'inclinaison de la voiture : une montée ou le roulis ne déplacent presque plus le point. Limites : une longue accélération en ligne droite est prise peu à peu pour une pente (environ 0,05 g d'erreur après 10 s), et une courbe aussi, mais seulement après 30 s. Le point revient ensuite peu à peu au centre.
 
 - La barre bleue repart sans cesse : la carte bouge, ou elle est montée sur le côté. Si c'est le moteur qui vibre, augmenter `STILL_G`.
 - Croix violette : le capteur ne répond pas.
@@ -34,7 +34,7 @@ Ces pièces n'ont pas encore été imprimées ni essayées. Vérifier la tenue a
 
 1. À l'arrêt, une fois le point au centre, appuyer brièvement sur **BOOT** : une LED bleue s'allume dans le coin en haut à gauche. Rester arrêté encore 5 s, puis rouler.
 2. À l'arrêt, rappuyer sur BOOT pour terminer. Couper le contact ne perd rien, mais il faut rappuyer sur BOOT après le redémarrage pour continuer.
-3. Brancher la carte au PC et lancer :
+3. Brancher la carte au PC, sans autre carte ESP32, et lancer la commande ci-dessous. Elle demande [PlatformIO](https://platformio.org/install), même si la carte a été installée depuis le navigateur, et le projet compilé au moins une fois (voir « Compiler ») :
 
 ```bash
 ~/.platformio/penv/Scripts/python.exe releve.py            # écrit releves/<date>.csv
@@ -50,6 +50,7 @@ Chaque envoi sur `main` teste, compile et met à jour la page d'installation (`w
 ```bash
 ~/.platformio/penv/Scripts/pio.exe run -t upload
 ~/.platformio/penv/Scripts/pio.exe test -e native   # tests du calcul, sur PC (demande gcc)
+~/.platformio/penv/Scripts/python.exe test_releve.py    # test de la récupération des trajets
 ```
 
 La correction des pentes au gyroscope et l'enregistrement passent les tests sur PC, mais n'ont pas encore été essayés sur la carte.

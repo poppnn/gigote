@@ -1,4 +1,5 @@
 #pragma once
+#include <cstddef>
 #include <cstdint>
 
 // Une mesure enregistrée. Même format dans releve.py : changer les deux ensemble.
@@ -7,7 +8,8 @@ struct Rec {
   int16_t raw[6];              // accéléromètre x y z (1/8192 g), gyroscope x y z (1/64 °/s)
   int16_t right, front;        // position affichée, en mg
 };
-static_assert(sizeof(Rec) == 20, "format lu par releve.py");
+static_assert(sizeof(Rec) == 20 && offsetof(Rec, raw) == 4 && offsetof(Rec, right) == 16 && offsetof(Rec, front) == 18,
+              "format lu par releve.py");
 
 // Premier emplacement libre parmi n, sachant que les occupés sont tous au début.
 template <class Used> uint32_t firstFree(uint32_t n, Used used) {
