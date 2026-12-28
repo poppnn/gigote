@@ -53,7 +53,7 @@ Chaque envoi sur `main` teste, compile et met à jour la page d'installation (`w
 ~/.platformio/penv/Scripts/python.exe test_releve.py    # test de la récupération des trajets
 ```
 
-La correction des pentes au gyroscope et l'enregistrement passent les tests sur PC, mais n'ont pas encore été essayés sur la carte.
+La correction des pentes au gyroscope et l'enregistrement ont été testés sur la carte, sur table, mais pas encore en voiture.
 
 Le chemin complet est voulu : sous Windows, `pio` seul peut lancer un autre paquet Python du même nom.
 
