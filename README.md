@@ -26,9 +26,9 @@ En roulant, le gyroscope suit l'inclinaison de la voiture : une montée ou le ro
 Dans `support/`, en 3MF et en STL, pour un tableau de bord incliné d'environ 10° vers l'avant de la voiture, à fixer au double face :
 
 - `support-gmetre` : le boîtier, face avant contre le plateau, sans supports, en ASA (PETG à défaut, pas de PLA : il fait chaud derrière un pare-brise).
-- `plaque-blanche` : le diffuseur, en blanc, 100 % de remplissage. Il se glisse par l'arrière avant la carte, face lisse vers l'avant.
+- `plaque-blanche` : le diffuseur, en blanc, 100 % de remplissage, couches de 0,2 mm : la face fait 0,6 mm, soit 3 couches. Une plaque de 1,2 mm retenait trop de lumière. Il se glisse par l'arrière avant la carte, face lisse vers l'avant.
 
-Ces pièces n'ont pas encore été imprimées ni essayées. Vérifier la tenue avant de rouler.
+Le boîtier a été imprimé et la carte s'y monte bien ; la plaque de 0,6 mm n'a pas encore été essayée. Vérifier la tenue avant de rouler.
 
 ## Enregistrer un trajet
 
