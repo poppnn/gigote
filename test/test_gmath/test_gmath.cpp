@@ -157,13 +157,24 @@ void warm_up(float vertical, float rough, float tol) {
 }
 void test_warm_up_drift() { warm_up(0, 0.02f, 0.03f); }
 void test_warm_up_on_rough_road() { warm_up(0, 0.15f, 0.035f); }
-void test_warm_up_looks_like_a_turn() { warm_up(2, 0.02f, 0.12f); }  // axe vertical à 3 °/s : pointe de 0,1 g, puis retour
-// Accélération parfaitement régulière sur route lisse : ce n'est pas un arrêt.
+void test_warm_up_looks_like_a_turn() { warm_up(2, 0.02f, 0.15f); }  // axe vertical à 3 °/s, jamais vu en vrai : pointe de 0,14 g, puis retour
+// Accélération parfaitement régulière sur route lisse : ce n'est pas un arrêt, le gyroscope vibre encore un peu
+// (0,4 °/s d'écart ; en roulant il dépasse 1 °/s le plus souvent).
 void test_steady_acceleration_is_not_a_stop() {
   Car c;
   c.stop(3);
-  for (int i = 0; i < 5 / DT; i++) c.m.update(c.a = {0.15f, 0, -1}, {}, DT);
-  c.shows(0, -0.15f, 0.03f);
+  for (int i = 0; i < 5 / DT; i++) c.m.update(c.a = {0.15f, 0, -1}, {0, (i % 2 ? 0.2f : -0.2f) * DEG, 0}, DT);
+  c.shows(0, -0.15f, 0.035f);
+}
+// Arrêt au feu alors que le point est décalé de 0,1 g : il revient au centre dès la première fenêtre calme, sans attendre 7 s.
+void test_stop_recenters_quickly() {
+  Car c;
+  c.stop(3);
+  c.pitch = 0.1f;  // pente que le gyroscope n'a pas vue
+  c.drive(1, 0, 0, 0, 0);
+  c.shows(0, -0.1f, 0.02f);
+  c.stop(CAL_SAMPLES * DT + 0.1f);
+  c.shows(0, 0, 0.002f);
 }
 // Un enregistrement reprend après le précédent, sans l'écraser.
 void test_first_free() {
@@ -190,5 +201,6 @@ int main() {
   RUN_TEST(test_warm_up_on_rough_road);
   RUN_TEST(test_warm_up_looks_like_a_turn);
   RUN_TEST(test_steady_acceleration_is_not_a_stop);
+  RUN_TEST(test_stop_recenters_quickly);
   return UNITY_END();
 }

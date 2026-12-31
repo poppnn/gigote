@@ -13,8 +13,10 @@ constexpr int CAL_SAMPLES = 128;   // ~2 s à 16 ms
 constexpr float STILL_G = 0.05f;   // au-delà, la voiture bouge : la calibration repart de zéro
 constexpr float PARKED_G = 0.01f;  // même rôle une fois en route : assez strict pour ne reconnaître qu'un vrai arrêt
 constexpr float PULL_G = 0.05f;    // écart maximal pris en compte pour corriger la dérive du gyroscope
-constexpr float KP = 1 / 12.0f;    // rappel de la gravité vers l'accéléromètre, par seconde
-constexpr float KI = KP * KP;      // idem pour le zéro du gyroscope, qui dérive quand la carte chauffe
+constexpr float QUIET_RATE = 0.0052f;  // 0,3 °/s : à l'arrêt le gyroscope reste sous 0,2, en roulant il dépasse presque toujours
+// KP et KI réglés en rejouant 64 min de vraie route (donnees/).
+constexpr float KP = 1 / 8.0f;     // rappel de la gravité vers l'accéléromètre, par seconde
+constexpr float KI = 0.35f * KP * KP;  // idem pour le zéro du gyroscope, qui dérive quand la carte chauffe
 constexpr float TURN_RATE = 0.026f;  // 1,5 °/s : au-delà, la voiture tourne et l'accéléromètre ne montre plus le bas
 constexpr float TURN_MAX = 30;     // s ; au-delà, c'est sans doute le zéro du gyroscope qui a glissé, pas un virage
 constexpr V3 CHIP_RIGHT = {0, 1, 0};  // la droite de l'image (colonnes croissantes) est l'axe +Y du capteur
@@ -24,7 +26,8 @@ constexpr V3 CHIP_RIGHT = {0, 1, 0};  // la droite de l'image (colonnes croissan
 // la gravité ne permet pas de voir cet angle.
 struct GMeter {
   V3 grav{}, bias{}, right{}, front{};  // gravité mesurée et zéro du gyroscope, dans le repère du capteur
-  V3 first{}, sum{}, sumW{};
+  V3 first{}, firstW{}, sum{}, sumW{};
+  float shake = 0;  // plus grand écart du gyroscope pendant la fenêtre, en rad/s
   float turning = 0;  // s passées à tourner, moins celles passées en ligne droite
   int n = 0, refused = 0;
   bool ready = false;
@@ -53,14 +56,16 @@ struct GMeter {
   // Ajoute une mesure ; true quand la calibration est terminée.
   bool calibrate(V3 a, V3 w = {}) {
     if (n && len(sub(a, first)) > (ready ? PARKED_G : STILL_G)) n = refused = 0;
-    if (n == 0) { first = a; sum = sumW = {}; }
+    if (n == 0) { first = a; firstW = w; sum = sumW = {}; shake = 0; }
+    shake = std::fmax(shake, len(sub(w, firstW)));
     sum = add(sum, a);
     sumW = add(sumW, w);
     if (++n < CAL_SAMPLES) return false;
     n = 0;
     const V3 rest = mul(sum, 1.0f / CAL_SAMPLES);
-    // Accélération régulière, pas un arrêt. Mais trois fois de suite (~7 s), c'est `grav` qui est fausse.
-    if (ready && len(sub(rest, grav)) > PULL_G && ++refused < 3) return false;
+    // Loin de `grav` : accélération régulière, ou `grav` fausse. Un gyroscope immobile prouve l'arrêt ;
+    // sinon (moteur qui vibre) il faut trois fenêtres de suite, ~7 s.
+    if (ready && shake > QUIET_RATE && len(sub(rest, grav)) > PULL_G && ++refused < 3) return false;
     refused = 0;
     const float g = len(rest);
     if (g < 0.85f || g > 1.15f) return false;

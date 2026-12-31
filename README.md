@@ -16,9 +16,9 @@ La carte : [Waveshare ESP32-S3-Matrix sur AliExpress](https://s.click.aliexpress
 
 La calibration se refait à chaque démarrage, même en pente. Ensuite, chaque arrêt de 2 s remet le point au centre. Pour tout refaire, appuyer sur RESET à l'arrêt.
 
-Si la carte redémarre en roulant (prise coupée par le Stop & Start, par exemple), une calibration faite dans une courbe régulière est acceptée et décale le point. Il se recentre après environ 7 s d'arrêt complet, ou tout de suite avec RESET.
+Si la carte redémarre en roulant (prise coupée par le Stop & Start, par exemple), une calibration faite dans une courbe régulière est acceptée et décale le point. Il se recentre après 3 à 7 s d'arrêt complet, ou tout de suite avec RESET.
 
-En roulant, le gyroscope suit l'inclinaison de la voiture : une montée ou le roulis ne déplacent presque plus le point. Limites : une longue accélération en ligne droite est prise peu à peu pour une pente (environ 0,05 g d'erreur après 10 s), et une courbe aussi, mais seulement après 30 s. Le point revient ensuite peu à peu au centre.
+En roulant, le gyroscope suit l'inclinaison de la voiture : une montée ou le roulis ne déplacent presque plus le point. Limites : une longue accélération en ligne droite est prise peu à peu pour une pente (environ 0,08 g d'erreur après 10 s), et une courbe aussi, mais seulement après 30 s. Le point revient ensuite peu à peu au centre.
 
 - La barre bleue repart sans cesse : la carte bouge, ou elle est montée sur le côté. Si c'est le moteur qui vibre, augmenter `STILL_G`.
 - Croix violette : le capteur ne répond pas.
