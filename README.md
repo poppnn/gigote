@@ -45,6 +45,8 @@ Pour coller le socle : dégraisser les deux surfaces, mettre du scotch double fa
 ~/.platformio/penv/Scripts/python.exe releve.py --effacer  # idem, puis vide la mémoire
 ```
 
+Des trajets déjà enregistrés sont à télécharger dans [`donnees/`](donnees/), avec l'explication des colonnes.
+
 La mémoire contient environ 1 h, tous trajets confondus. Quand elle est pleine, la LED bleue s'éteint. Vider la mémoire une première fois avant de s'en servir. Ne pas appuyer sur BOOT et RESET ensemble : la carte attend alors un flash, il suffit de refaire RESET.
 
 ## Compiler
@@ -57,7 +59,7 @@ Chaque envoi sur `main` teste, compile et met à jour la page d'installation (`w
 ~/.platformio/penv/Scripts/python.exe test_releve.py    # test de la récupération des trajets
 ```
 
-La correction des pentes au gyroscope et l'enregistrement ont été testés sur la carte, sur table, mais pas encore en voiture.
+La correction des pentes et l'enregistrement ont servi en voiture : 64 min de trajets, dans [`donnees/`](donnees/).
 
 Le chemin complet est voulu : sous Windows, `pio` seul peut lancer un autre paquet Python du même nom.
 

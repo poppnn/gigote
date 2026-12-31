@@ -21,6 +21,11 @@ def decode(data):
         last = ms
         rows.append([session, ms / 1000, *(round(v / 8192, 4) for v in (ax, ay, az)),
                      *(round(v / 64, 2) for v in (gx, gy, gz)), right / 1000, front / 1000])
+    for n in range(1, session + 1):  # carte montée prise USB en haut : l'image est à l'envers, on revient à la voiture
+        trip = [r for r in rows if r[0] == n]
+        if sum(r[2] for r in trip) / len(trip) < -0.5:
+            for r in trip:
+                r[8:] = [-r[8] or 0.0, -r[9] or 0.0]
     return rows
 
 
