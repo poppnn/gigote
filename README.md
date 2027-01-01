@@ -28,9 +28,11 @@ En roulant, le gyroscope suit l'inclinaison de la voiture : une montée ou le ro
 Dans `support/`, en 3MF et en STL, pour un tableau de bord incliné d'environ 10° vers l'avant de la voiture, à fixer au double face :
 
 - `support-gmetre` : le boîtier, face avant contre le plateau, sans supports, en ASA (PETG à défaut, pas de PLA : il fait chaud derrière un pare-brise).
-- `plaque-blanche` : le diffuseur, en blanc, 100 % de remplissage, couches de 0,2 mm : la face fait 0,6 mm, soit 3 couches. Une plaque de 1,2 mm retenait trop de lumière. Il se glisse par l'arrière avant la carte, face lisse vers l'avant.
+- `plaque-blanche` : le diffuseur, en deux couleurs : **une seule couche blanche** (0,2 mm) devant, puis une grille noire de 1 mm avec un carré par LED, pour bien les distinguer. Il se glisse par l'arrière avant la carte, face blanche vers l'avant, dans un sens ou dans l'autre.
+  - Le 3MF contient les deux couleurs et le réglage « Arachne » des murs fins. À garder en couches de 0,2 mm, première couche comprise.
+  - Avec le STL : choisir Arachne comme générateur de murs, et passer du blanc au noir à la deuxième couche.
 
-Le boîtier a été imprimé et la carte s'y monte bien ; la plaque de 0,6 mm n'a pas encore été essayée. Vérifier la tenue avant de rouler.
+Les deux pièces vont ensemble : cette version rapproche la carte de la face blanche, pour que les LED se voient mieux. Un ancien boîtier ne convient pas à cette plaque, ni l'inverse. Elle n'a pas encore été imprimée : vérifier la tenue avant de rouler.
 
 Pour coller le socle : dégraisser les deux surfaces, mettre du scotch double face sous tout le socle, poser le boîtier bien droit et appuyer 30 secondes.
 
