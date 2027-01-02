@@ -27,7 +27,10 @@ En roulant, le gyroscope suit l'inclinaison de la voiture : une montée ou le ro
 
 Gigote envoie aussi les G en Bluetooth, environ 26 fois par seconde. Un [M5Dial Music](https://github.com/poppnn/m5dial-music) les affiche sur sa page **G-meter** : le même point, en plus grand, avec la valeur et le maximum. Il n'y a rien à régler : ouvrir la page, le M5Dial trouve Gigote tout seul. Un seul M5Dial à la fois. Pas encore essayé en voiture.
 
-Mettre Gigote à jour sans cocher « Erase device » : les trajets enregistrés restent dans la carte.
+**Mises à jour sans fil** : le M5Dial met aussi Gigote à jour. Voiture à l'arrêt : sur le M5Dial, Settings › Update, puis ouvrir la page G-meter. La matrice se remplit de bleu (environ une minute), puis Gigote redémarre. Ne pas débrancher ; si l'envoi est coupé, l'ancienne version reste. Les trajets enregistrés ne sont pas touchés, et la mise à jour est refusée pendant un enregistrement : l'arrêter, puis rouvrir la page G-meter.
+
+- Première fois : il faut installer cette version en USB, sans cocher « Erase device » pour garder les trajets.
+- Gigote n'accepte de mise à jour que du premier M5Dial qui s'y est connecté. Pour en changer : garder BOOT appuyé 5 s puis relâcher ; Gigote redémarre et accepte le prochain. Pas besoin pour seulement afficher les G.
 
 ## Support à imprimer
 
@@ -44,7 +47,7 @@ Pour coller le socle : dégraisser les deux surfaces, mettre du scotch double fa
 
 ## Enregistrer un trajet
 
-1. À l'arrêt, une fois le point au centre, appuyer brièvement sur **BOOT** : une LED bleue s'allume dans le coin en haut à gauche. Rester arrêté encore 5 s, puis rouler.
+1. À l'arrêt, une fois le point au centre, appuyer brièvement sur **BOOT** : au relâcher, une LED bleue s'allume dans le coin en haut à gauche. Rester arrêté encore 5 s, puis rouler.
 2. À l'arrêt, rappuyer sur BOOT pour terminer. Couper le contact ne perd rien, mais il faut rappuyer sur BOOT après le redémarrage pour continuer.
 3. Brancher la carte au PC, sans autre carte ESP32, et lancer la commande ci-dessous. Elle demande [PlatformIO](https://platformio.org/install), même si la carte a été installée depuis le navigateur, et le projet compilé au moins une fois (voir « Compiler ») :
 

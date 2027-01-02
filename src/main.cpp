@@ -2,34 +2,23 @@
 #include <Arduino.h>
 #include <Wire.h>
 #include <Adafruit_NeoPixel.h>
-#include <NimBLEDevice.h>
 #include <esp_partition.h>
+#include "ble.h"
 #include "gmath.h"
 #include "releve.h"
 
 constexpr float FULL_G = 0.7f;      // bord de la matrice ; baisser pour un point plus sensible
 constexpr uint8_t BRIGHTNESS = 60;  // sur 255 ; la matrice chauffe et éblouit si on monte trop
 constexpr uint8_t IMU = 0x6B;
-constexpr uint8_t BOOT = 0;         // bouton BOOT : lance et arrête l'enregistrement
+constexpr uint8_t BOOT = 0;         // bouton BOOT : lance et arrête l'enregistrement ; gardé 5 s : oublie le M5Dial
+constexpr uint32_t FORGET_MS = 5000;
 constexpr int REC_EVERY = 3;        // une mesure sur trois, soit ~19 par seconde : 1 h de mémoire
-constexpr int SEND_EVERY = 2;       // Bluetooth : une sur deux, soit ~26 par seconde
-
-// Envoyé en Bluetooth. Même format et mêmes UUID dans le M5Dial (m5dial-music, src/gmeter.cpp) : changer les deux ensemble.
-constexpr char SVC_UUID[] = "6a3e0101-1f5b-4c4e-9a63-0e1c5d2b7f10";
-constexpr char LIVE_UUID[] = "6a3e0102-1f5b-4c4e-9a63-0e1c5d2b7f10";
-enum State : uint8_t { SENSOR_ERROR, CALIBRATING, READY };
-struct __attribute__((packed)) Live {
-  State state;
-  int16_t right, front;  // position affichée, en mg
-};
-static_assert(sizeof(Live) == 5, "format lu par le M5Dial");
 
 Adafruit_NeoPixel leds(64, 14, NEO_RGB + NEO_KHZ800);
 GMeter meter;
 const esp_partition_t *mem;
 uint32_t recNext = 0, recMax = 0;
 bool recording = false;
-NimBLECharacteristic *live;
 
 bool imuWrite(uint8_t reg, uint8_t val) {
   Wire.beginTransmission(IMU);
@@ -82,8 +71,13 @@ void recInit() {
 void recUpdate(const int16_t (&raw)[6], float right, float front) {
   static bool was = false;
   static int skip = 0;
+  static uint32_t since = 0;
   const bool pressed = !digitalRead(BOOT);
-  if (pressed && !was) recording = !recording;
+  if (pressed && !was) since = millis();
+  if (!pressed && was) {  // au relâcher, pour reconnaître l'appui long
+    if (millis() - since < FORGET_MS) recording = !recording;
+    else bleForget();
+  }
   was = pressed;
   if (recNext >= recMax) recording = false;
   if (!recording || ++skip < REC_EVERY) return;
@@ -91,28 +85,6 @@ void recUpdate(const int16_t (&raw)[6], float right, float front) {
   Rec r{millis(), {}, int16_t(lroundf(right * 1000)), int16_t(lroundf(front * 1000))};
   memcpy(r.raw, raw, sizeof r.raw);
   if (esp_partition_write(mem, recNext++ * sizeof(Rec), &r, sizeof r) != ESP_OK) recording = false;
-}
-
-void bleInit() {
-  NimBLEDevice::init("Gigote");
-  NimBLEServer *server = NimBLEDevice::createServer();
-  server->advertiseOnDisconnect(true);  // sinon invisible après la première déconnexion
-  NimBLEService *svc = server->createService(SVC_UUID);
-  live = svc->createCharacteristic(LIVE_UUID, NIMBLE_PROPERTY::NOTIFY);
-  NimBLEAdvertising *adv = NimBLEDevice::getAdvertising();
-  adv->addServiceUUID(SVC_UUID);
-  adv->setName("Gigote");
-  adv->start();
-}
-
-// Ce que la matrice montre part aussi en Bluetooth ; rien n'est envoyé si personne n'écoute.
-void sendLive(State state, float right = 0, float front = 0) {
-  static int skip = 0;
-  if (++skip < SEND_EVERY) return;
-  skip = 0;
-  const Live l{state, int16_t(lroundf(right * 1000)), int16_t(lroundf(front * 1000))};
-  live->setValue(reinterpret_cast<const uint8_t *>(&l), sizeof l);
-  live->notify();
 }
 
 // Croix violette : capteur muet.
@@ -132,6 +104,13 @@ void showCalibration() {
   for (int c = 0; c <= meter.n * 8 / CAL_SAMPLES; c++) leds.setPixelColor(c, 0, 0, BRIGHTNESS);
   leds.show();
   sendLive(CALIBRATING);
+}
+
+// La matrice se remplit de bleu, depuis le haut : mise à jour reçue du M5Dial, ne pas débrancher.
+void showUpdate(float part) {
+  leds.clear();
+  for (int i = 0; i < part * 64; i++) leds.setPixelColor(i, 0, 0, BRIGHTNESS);
+  leds.show();
 }
 
 void showDot(float right, float front) {
@@ -166,7 +145,9 @@ void loop() {
     const uint32_t now = micros();
     meter.update(a, w, (now - last) * 1e-6f);
     last = now;
-    if (meter.ready) {
+    const float part = bleUpdate();
+    if (part >= 0) showUpdate(part);
+    else if (meter.ready) {
       const float right = meter.feltRight(a), front = meter.feltFront(a);
       recUpdate(raw, right, front);
       showDot(right, front);

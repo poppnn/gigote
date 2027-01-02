@@ -17,17 +17,23 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # historique complet : la version = nombre de commits du firmware
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
       - run: pip install platformio==6.1.19
       - run: pio test -e native
       - run: python test_releve.py
+      - run: echo "VERSION=g$(git rev-list --count HEAD -- src platformio.ini)" >> "$GITHUB_ENV"
       - run: pio run -e matrix
+        env:
+          PLATFORMIO_BUILD_FLAGS: -DFW_VERSION='"${{ env.VERSION }}"'
       - run: |
           cp .pio/build/matrix/{bootloader,partitions,firmware}.bin web/
           cp ~/.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin web/
-          sed -i "s/\"dev\"/\"${GITHUB_SHA::7}\"/" web/manifest.json
+          sed -i "s/\"dev\"/\"$VERSION\"/" web/manifest.json
+          echo "$VERSION" > web/firmware.txt  # lue par le M5Dial avant de télécharger firmware.bin pour Gigote
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
