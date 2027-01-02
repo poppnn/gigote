@@ -23,6 +23,12 @@ En roulant, le gyroscope suit l'inclinaison de la voiture : une montée ou le ro
 - La barre bleue repart sans cesse : la carte bouge, ou elle est montée sur le côté. Si c'est le moteur qui vibre, augmenter `STILL_G`.
 - Croix violette : le capteur ne répond pas.
 
+## Voir les G sur un M5Dial
+
+Gigote envoie aussi les G en Bluetooth, environ 26 fois par seconde. Un [M5Dial Music](https://github.com/poppnn/m5dial-music) les affiche sur sa page **G-meter** : le même point, en plus grand, avec la valeur et le maximum. Il n'y a rien à régler : ouvrir la page, le M5Dial trouve Gigote tout seul. Un seul M5Dial à la fois. Pas encore essayé en voiture.
+
+Mettre Gigote à jour sans cocher « Erase device » : les trajets enregistrés restent dans la carte.
+
 ## Support à imprimer
 
 Dans `support/`, en 3MF et en STL, pour un tableau de bord incliné d'environ 10° vers l'avant de la voiture, à fixer au double face :
