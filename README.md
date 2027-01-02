@@ -29,7 +29,7 @@ Gigote envoie aussi les G en Bluetooth, environ 26 fois par seconde. Un [M5Dial 
 
 **Mises à jour sans fil** : le M5Dial met aussi Gigote à jour. Voiture à l'arrêt : sur le M5Dial, Settings › Update, puis ouvrir la page G-meter. La matrice se remplit de bleu (environ une minute), puis Gigote redémarre. Ne pas débrancher ; si l'envoi est coupé, l'ancienne version reste. Les trajets enregistrés ne sont pas touchés, et la mise à jour est refusée pendant un enregistrement : l'arrêter, quitter la page G-meter au moins 6 secondes, puis la rouvrir. Si une nouvelle version plante au démarrage, Gigote remet l'ancienne tout seul.
 
-- Première fois : il faut installer cette version en USB, sans cocher « Erase device » pour garder les trajets.
+- Première fois : il faut installer cette version en USB, depuis le navigateur, sans cocher « Erase device » pour garder les trajets.
 - Gigote n'accepte de mise à jour que du premier M5Dial qui s'y est connecté. Pour en changer : garder BOOT appuyé 5 s puis relâcher ; Gigote redémarre et accepte le prochain. Pas besoin pour seulement afficher les G.
 
 ## Support à imprimer
@@ -69,6 +69,8 @@ Chaque envoi sur `main` teste, compile et met à jour la page d'installation (`w
 ~/.platformio/penv/Scripts/pio.exe test -e native   # tests du calcul, sur PC (demande gcc)
 ~/.platformio/penv/Scripts/python.exe test_releve.py    # test de la récupération des trajets
 ```
+
+Une version compilée ici s'appelle « dev » : le M5Dial ne la remplace jamais. Pour recevoir les mises à jour sans fil, installer depuis le navigateur.
 
 La correction des pentes et l'enregistrement ont servi en voiture : 64 min de trajets, dans [`donnees/`](donnees/).
 

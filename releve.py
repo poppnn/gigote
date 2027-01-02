@@ -8,6 +8,7 @@ from pathlib import Path
 
 ESPTOOL = Path.home() / ".platformio/packages/tool-esptoolpy/esptool.py"
 ZONE = ["0x290000", "0x160000"]  # partition « spiffs » de la table par défaut
+PART = struct.pack("<HBBII", 0x50AA, 1, 0x82, 0x290000, 0x160000)  # sa ligne dans la table de partitions
 REC = struct.Struct("<I8h")      # struct Rec de src/releve.h
 
 
@@ -36,6 +37,11 @@ def find_port(ports):
     return found[0]
 
 
+def check_board(table):  # le M5Dial a la même puce : --effacer lui enlèverait la fin de son firmware
+    if PART not in table:
+        sys.exit("Cette carte n'est pas Gigote : rien n'a été lu ni effacé.")
+
+
 def esptool(port, *args):
     subprocess.run([sys.executable, ESPTOOL, "--chip", "esp32s3", "--port", port, *args], check=True)
 
@@ -45,6 +51,9 @@ def main():
 
     port = find_port(comports())
     with tempfile.TemporaryDirectory() as d:
+        table = Path(d) / "table.bin"
+        esptool(port, "read_flash", "0x8000", "0xc00", str(table))
+        check_board(table.read_bytes())
         dump = Path(d) / "releve.bin"
         esptool(port, "read_flash", *ZONE, str(dump))
         rows = decode(dump.read_bytes())

@@ -2,7 +2,7 @@
 import struct
 from types import SimpleNamespace as Port
 
-from releve import decode, find_port
+from releve import PART, check_board, decode, find_port
 
 
 def rec(ms, ax=8192):  # mêmes positions que struct Rec de src/releve.h, une valeur différente par champ
@@ -25,4 +25,11 @@ for ports in [bluetooth], [board, other]:
     except SystemExit:
         continue
     raise AssertionError(f"port choisi au hasard parmi {ports}")
-print("ok")
+check_board(b"\xaaP" + bytes(30) + PART + b"spiffs")
+m5dial = struct.pack("<HBBII", 0x50AA, 0, 0x10, 0x10000, 0x300000) + struct.pack("<HBBII", 0x50AA, 0, 0x11, 0x310000, 0x300000)
+try:
+    check_board(m5dial)
+except SystemExit:
+    print("ok")
+else:
+    raise AssertionError("un M5Dial serait effacé")

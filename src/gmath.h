@@ -82,6 +82,9 @@ struct GMeter {
   // Force ressentie, en g : l'inverse de l'accélération de la voiture (freiner pousse vers l'avant).
   float feltRight(V3 a) const { return -dot(sub(a, grav), right); }
   float feltFront(V3 a) const { return -dot(sub(a, grav), front); }
+  // -1 pour une carte debout prise USB en haut : son image est à l'envers, et les deux valeurs ci-dessus avec. La matrice
+  // tourne avec la carte, mais pas l'écran du M5Dial. Même règle dans releve.py.
+  float imageToCar() const { return grav.x < -0.5f ? -1 : 1; }
 };
 
 // Part de lumière (0..1) d'une LED pour un point centré en pos (0..7) : le point glisse entre deux LED.

@@ -34,6 +34,14 @@ void test_upright() {
   expect(m, {1, -0.4f, 0}, 0.4f, 0);
   expect(m, {1.3f, 0, 0}, 0, 0);           // une bosse ne déplace pas le point
 }
+// Debout, prise USB en haut (les trajets de donnees/) : l'image est à l'envers, imageToCar() remet dans le sens de la voiture.
+void test_upside_down() {
+  GMeter m, normal, flat;
+  TEST_ASSERT_TRUE(feed(m, {-1, 0, 0}, CAL_SAMPLES) && feed(normal, UPRIGHT, CAL_SAMPLES) && feed(flat, FLAT, CAL_SAMPLES));
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.5f, m.imageToCar() * m.feltFront({-1, 0, -0.5f}));   // freinage : vers l'avant
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.4f, m.imageToCar() * m.feltRight({-1, 0.4f, 0}));    // virage à gauche : à droite
+  TEST_ASSERT_TRUE(normal.imageToCar() == 1 && flat.imageToCar() == 1);
+}
 // Incliné à 30° : même lecture qu'à plat.
 void test_tilted() {
   const float c = std::cos(M_PI / 6), s = 0.5f;
@@ -187,6 +195,7 @@ int main() {
   UNITY_BEGIN();
   RUN_TEST(test_flat);
   RUN_TEST(test_upright);
+  RUN_TEST(test_upside_down);
   RUN_TEST(test_tilted);
   RUN_TEST(test_rolled_and_noisy);
   RUN_TEST(test_motion_restarts);

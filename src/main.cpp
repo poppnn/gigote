@@ -124,7 +124,8 @@ void showDot(float right, float front) {
     }
   if (recording) leds.setPixelColor(0, 0, 0, BRIGHTNESS);  // coin bleu : ça enregistre
   leds.show();
-  sendLive(READY, right, front);
+  const float s = meter.imageToCar();
+  sendLive(READY, s * right, s * front);
 }
 
 // Un firmware reçu du M5Dial n'est gardé qu'après 10 s de marche (loop) : s'il plante avant, le chargeur de démarrage
