@@ -26,7 +26,7 @@ struct __attribute__((packed)) Live {
 };
 static_assert(sizeof(Live) == 5, "format lu par le M5Dial");
 
-static NimBLECharacteristic *live;
+static NimBLECharacteristic *live, *keyChr;
 static Preferences prefs;
 static String key;                                           // donnée au premier M5Dial, gardée
 static volatile uint16_t trusted = BLE_HS_CONN_HANDLE_NONE;  // lien qui a donné la bonne clé
@@ -43,6 +43,7 @@ struct ServerCB : NimBLEServerCallbacks {
   void onDisconnect(NimBLEServer *, NimBLEConnInfo &info, int) override {
     if (info.getConnHandle() != trusted) return;
     trusted = BLE_HS_CONN_HANDLE_NONE;
+    keyChr->setValue("");  // NimBLE n'appelle pas onRead pour une lecture à partir du 2e octet : la clé ne doit pas y rester
     stopUpdate();
   }
 };
@@ -108,7 +109,8 @@ void bleInit() {
   svc->createCharacteristic(VER_UUID, NIMBLE_PROPERTY::READ)->setValue(FW_VERSION);
   constexpr uint32_t SECURE = NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::READ_ENC | NIMBLE_PROPERTY::WRITE | NIMBLE_PROPERTY::WRITE_ENC;
   svc->createCharacteristic(OTA_UUID, SECURE | NIMBLE_PROPERTY::WRITE_NR)->setCallbacks(new OtaCB());
-  svc->createCharacteristic(KEY_UUID, SECURE)->setCallbacks(new KeyCB());
+  keyChr = svc->createCharacteristic(KEY_UUID, SECURE);
+  keyChr->setCallbacks(new KeyCB());
   NimBLEAdvertising *adv = NimBLEDevice::getAdvertising();
   adv->addServiceUUID(SVC_UUID);
   adv->setName("Gigote");

@@ -27,7 +27,7 @@ En roulant, le gyroscope suit l'inclinaison de la voiture : une montée ou le ro
 
 Gigote envoie aussi les G en Bluetooth, environ 26 fois par seconde. Un [M5Dial Music](https://github.com/poppnn/m5dial-music) les affiche sur sa page **G-meter** : le même point, en plus grand, avec la valeur et le maximum. Il n'y a rien à régler : ouvrir la page, le M5Dial trouve Gigote tout seul. Un seul M5Dial à la fois. Pas encore essayé en voiture.
 
-**Mises à jour sans fil** : le M5Dial met aussi Gigote à jour. Voiture à l'arrêt : sur le M5Dial, Settings › Update, puis ouvrir la page G-meter. La matrice se remplit de bleu (environ une minute), puis Gigote redémarre. Ne pas débrancher ; si l'envoi est coupé, l'ancienne version reste. Les trajets enregistrés ne sont pas touchés, et la mise à jour est refusée pendant un enregistrement : l'arrêter, puis rouvrir la page G-meter.
+**Mises à jour sans fil** : le M5Dial met aussi Gigote à jour. Voiture à l'arrêt : sur le M5Dial, Settings › Update, puis ouvrir la page G-meter. La matrice se remplit de bleu (environ une minute), puis Gigote redémarre. Ne pas débrancher ; si l'envoi est coupé, l'ancienne version reste. Les trajets enregistrés ne sont pas touchés, et la mise à jour est refusée pendant un enregistrement : l'arrêter, quitter la page G-meter au moins 6 secondes, puis la rouvrir. Si une nouvelle version plante au démarrage, Gigote remet l'ancienne tout seul.
 
 - Première fois : il faut installer cette version en USB, sans cocher « Erase device » pour garder les trajets.
 - Gigote n'accepte de mise à jour que du premier M5Dial qui s'y est connecté. Pour en changer : garder BOOT appuyé 5 s puis relâcher ; Gigote redémarre et accepte le prochain. Pas besoin pour seulement afficher les G.

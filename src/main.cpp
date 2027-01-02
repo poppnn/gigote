@@ -2,6 +2,7 @@
 #include <Arduino.h>
 #include <Wire.h>
 #include <Adafruit_NeoPixel.h>
+#include <esp_ota_ops.h>
 #include <esp_partition.h>
 #include "ble.h"
 #include "gmath.h"
@@ -126,6 +127,10 @@ void showDot(float right, float front) {
   sendLive(READY, right, front);
 }
 
+// Un firmware reçu du M5Dial n'est gardé qu'après 10 s de marche (loop) : s'il plante avant, le chargeur de démarrage
+// remet l'ancien. Sans ça, Arduino le valide avant setup().
+extern "C" bool verifyRollbackLater() { return true; }
+
 void setup() {
   leds.begin();
   leds.show();
@@ -138,6 +143,8 @@ void setup() {
 
 void loop() {
   static uint32_t last = micros();
+  static bool kept = false;
+  if (!kept && millis() > 10000) { kept = true; esp_ota_mark_app_valid_cancel_rollback(); }
   int16_t raw[6];
   V3 a, w;
   if (!readImu(raw, a, w)) showError();

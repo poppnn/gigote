@@ -25,15 +25,22 @@ jobs:
       - run: pip install platformio==6.1.19
       - run: pio test -e native
       - run: python test_releve.py
+      # Mise à jour sans fil : le vrai code de Gigote contre le vrai code du M5Dial. Cassée, elle ne se répare qu'en USB.
+      - uses: actions/checkout@v7
+        with:
+          repository: poppnn/m5dial-music
+          path: m5dial
+      - run: sh m5dial/test/transfer/run.sh src
       - run: echo "VERSION=g$(git rev-list --count HEAD -- src platformio.ini)" >> "$GITHUB_ENV"
       - run: pio run -e matrix
         env:
           PLATFORMIO_BUILD_FLAGS: -DFW_VERSION='"${{ env.VERSION }}"'
       - run: |
           cp .pio/build/matrix/{bootloader,partitions,firmware}.bin web/
+          cp web/firmware.bin web/firmware-$VERSION.bin  # pour le M5Dial : jamais une ancienne copie en cache
           cp ~/.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin web/
           sed -i "s/\"dev\"/\"$VERSION\"/" web/manifest.json
-          echo "$VERSION" > web/firmware.txt  # lue par le M5Dial avant de télécharger firmware.bin pour Gigote
+          echo "$VERSION" > web/firmware.txt  # lue d'abord par le M5Dial
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
